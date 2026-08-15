@@ -1,0 +1,865 @@
+<title>Agents Decide, Code Acts</title>
+
+<style>
+  :root {
+    --ground:#F5F7F6;
+    --surface:#FFFFFF;
+    --surface-2:#EAEFED;
+    --ink:#131C1B;
+    --ink-2:#3E4E4C;
+    --muted:#6B7C79;
+    --rule:#D6DEDB;
+    --rule-soft:#E4EAE8;
+    --accent:#0E5C54;
+    --accent-soft:#DEEDEA;
+    --amber:#8F5D0C;
+    --amber-soft:#F4E8D4;
+    --alert:#9B3729;
+    --alert-soft:#F5DFDA;
+
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0C1211;
+      --surface:#131B1A;
+      --surface-2:#1A2423;
+      --ink:#E2E9E7;
+      --ink-2:#B0BFBC;
+      --muted:#879895;
+      --rule:#26332F;
+      --rule-soft:#1E2A28;
+      --accent:#4FC9B7;
+      --accent-soft:#123029;
+      --amber:#DFA85A;
+      --amber-soft:#33260F;
+      --alert:#E08172;
+      --alert-soft:#331A15;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0C1211;
+    --surface:#131B1A;
+    --surface-2:#1A2423;
+    --ink:#E2E9E7;
+    --ink-2:#B0BFBC;
+    --muted:#879895;
+    --rule:#26332F;
+    --rule-soft:#1E2A28;
+    --accent:#4FC9B7;
+    --accent-soft:#123029;
+    --amber:#DFA85A;
+    --amber-soft:#33260F;
+    --alert:#E08172;
+    --alert-soft:#331A15;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17.5px;
+    line-height: 1.62;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 32px 120px;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead { margin-bottom: 72px; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.3rem, 5.2vw, 3.4rem);
+    line-height: 1.06;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+    text-wrap: balance;
+    margin: 0 0 22px;
+  }
+  .lede {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin: 0 0 32px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .chips li {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 5px 10px;
+  }
+
+  /* ---------- sections ---------- */
+  .section {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 0;
+    margin-bottom: 76px;
+  }
+  .section > .eyebrow {
+    position: relative;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    padding: 0.55em 34px 0 0;
+    margin: 0;
+  }
+  .section > .eyebrow::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 0.95em;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+  }
+  .section > .body {
+    border-left: 1px solid var(--rule);
+    padding-left: 40px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .section { grid-template-columns: 1fr; gap: 14px; }
+    .section > .eyebrow { text-align: left; padding: 0 0 0 14px; }
+    .section > .eyebrow::after { right: auto; left: 0; top: 0.55em; }
+    .section > .body { border-left: none; padding-left: 14px; }
+    .page { padding: 40px 20px 90px; }
+  }
+
+  h2 {
+    font-size: 1.72rem;
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+    text-wrap: balance;
+    margin: 0 0 18px;
+  }
+  h3 {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 34px 0 12px;
+  }
+  p { max-width: 66ch; margin: 0 0 18px; }
+  .body > ul, .body > ol { max-width: 66ch; }
+  ul, ol { padding-left: 1.15em; margin: 0 0 18px; }
+  li { margin-bottom: 8px; }
+  li > strong { font-weight: 600; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule-soft);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .invariant {
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    padding: 18px 22px;
+    margin: 26px 0;
+    max-width: 66ch;
+  }
+  .invariant p { margin: 0; }
+  .invariant .tag {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  /* ---------- figures ---------- */
+  figure {
+    margin: 34px 0;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow-x: auto;
+  }
+  figure svg { display: block; width: 100%; min-width: 620px; height: auto; padding: 22px 20px 6px; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--muted);
+    padding: 0 22px 18px;
+    border-top: 1px solid var(--rule-soft);
+    padding-top: 14px;
+    margin-top: 8px;
+  }
+
+  .dg { color: var(--ink-2); }
+  .dg rect.node { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+  .dg rect.agent { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.6; }
+  .dg rect.gate { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .dg rect.det  { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+  .dg rect.alert { fill: var(--alert-soft); stroke: var(--alert); stroke-width: 1.4; }
+  .dg rect.group { fill: none; stroke: var(--rule); stroke-width: 1; stroke-dasharray: 5 5; }
+  .dg line, .dg polyline { stroke: currentColor; stroke-width: 1.2; fill: none; }
+  .dg .dash { stroke-dasharray: 5 4; }
+  .dg text { font-family: var(--mono); font-size: 13.5px; fill: var(--ink); }
+  .dg text.sub { font-size: 11.5px; fill: var(--muted); }
+  .dg text.lbl { font-size: 11.5px; fill: var(--muted); }
+  .dg text.hdr { font-size: 11px; letter-spacing: 0.13em; fill: var(--muted); }
+
+  /* ---------- tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 26px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--rule); }
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    border-bottom: 1px solid var(--ink-2);
+    padding-bottom: 8px;
+  }
+  td.pick { font-family: var(--mono); font-size: 0.78rem; line-height: 1.5; color: var(--ink); white-space: nowrap; }
+  td.alt { font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; color: var(--muted); }
+
+  /* ---------- phases (a real sequence) ---------- */
+  .phases { list-style: none; padding: 0; margin: 26px 0 0; counter-reset: phase; }
+  .phases > li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 0 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+  }
+  .phases > li::before {
+    counter-increment: phase;
+    content: counter(phase, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    padding-top: 2px;
+  }
+  .phases h4 { font-size: 1.02rem; font-weight: 600; margin: 0 0 4px; }
+  .phases p { margin: 0; font-size: 0.95rem; color: var(--ink-2); max-width: 62ch; }
+
+  /* ---------- open questions ---------- */
+  .questions { list-style: none; padding: 0; margin: 22px 0 0; }
+  .questions > li { border-top: 1px solid var(--rule); padding: 15px 0; margin: 0; }
+  .questions .q { font-weight: 600; display: block; margin-bottom: 3px; }
+  .questions .why { color: var(--ink-2); font-size: 0.95rem; max-width: 62ch; display: block; }
+
+  .stack-note { font-size: 0.95rem; color: var(--ink-2); }
+
+  hr.end { border: none; border-top: 1px solid var(--rule); margin: 0 0 26px; }
+</style>
+
+<div class="page">
+
+  <header class="masthead">
+    <p class="kicker">System architecture &middot; draft for review</p>
+    <h1>Agents Decide, Code Acts</h1>
+    <p class="lede">A consumer web platform on Next.js and AWS where workflows fire on schedules, events and rules &mdash; and where the language model never touches anything. It chooses from a catalogue of vetted actions; deterministic handlers do the work.</p>
+    <ul class="chips">
+      <li>B2C accounts</li>
+      <li>Next.js</li>
+      <li>AWS</li>
+      <li>Postgres</li>
+      <li>Durable workflows</li>
+      <li>Decide-only agents</li>
+    </ul>
+  </header>
+
+  <!-- ============ SHAPE ============ -->
+  <section class="section">
+    <p class="eyebrow">Shape</p>
+    <div class="body">
+      <h2>Three planes over one state store</h2>
+      <p>The system splits into three planes with hard boundaries between them. The split is what keeps an AI-driven product debuggable: each plane has a different failure mode, a different deploy cadence, and a different level of trust.</p>
+      <ul>
+        <li><strong>Product surface</strong> &mdash; synchronous and user-facing. It authenticates, validates, writes domain state, and emits events. It does no third-party I/O on the request path and never orchestrates anything.</li>
+        <li><strong>Workflow plane</strong> &mdash; asynchronous and durable. It owns every side effect in the system: retries, timers, waits for human input, calls to external services.</li>
+        <li><strong>Decision plane</strong> &mdash; stateless and advisory. The workflow plane asks it a question and gets a typed answer back. It holds no credentials and writes nothing.</li>
+      </ul>
+
+      <div class="invariant">
+        <span class="tag">Load-bearing invariant</span>
+        <p>Nothing in the decision plane holds a third-party credential, opens a socket to an external service, or writes to Postgres. If that ever stops being true, every other guarantee here collapses.</p>
+      </div>
+
+      <figure>
+        <svg class="dg" viewBox="0 0 1040 700" role="img" aria-label="System map: a product surface built on Next.js, a decision plane containing the agent and the decision gate, and a workflow plane running durable workers and connectors, all sharing one domain core and Postgres.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <text class="hdr" x="48" y="32">PRODUCT SURFACE</text>
+          <text class="hdr" x="390" y="32">DECISION PLANE</text>
+          <text class="hdr" x="732" y="32">WORKFLOW PLANE</text>
+
+          <!-- column 1 -->
+          <rect class="node" x="48" y="52" width="260" height="44"></rect>
+          <text x="178" y="80" text-anchor="middle">Browser</text>
+
+          <rect class="node" x="48" y="124" width="260" height="44"></rect>
+          <text x="178" y="152" text-anchor="middle">CloudFront + WAF</text>
+
+          <rect class="node" x="48" y="196" width="260" height="60"></rect>
+          <text x="178" y="222" text-anchor="middle">Next.js app server</text>
+          <text class="sub" x="178" y="241" text-anchor="middle">RSC &middot; server actions &middot; routes</text>
+
+          <rect class="node" x="170" y="360" width="180" height="48"></rect>
+          <text class="sub" x="260" y="382" text-anchor="middle">Webhook &amp; OAuth</text>
+          <text class="sub" x="260" y="398" text-anchor="middle">callback ingest</text>
+
+          <line x1="178" y1="96" x2="178" y2="122" marker-end="url(#a1)"></line>
+          <text class="lbl" x="188" y="114">HTTPS</text>
+          <line x1="178" y1="168" x2="178" y2="194" marker-end="url(#a1)"></line>
+
+          <!-- next.js -> domain core -->
+          <polyline points="250,256 250,300 400,300 400,574" marker-end="url(#a1)"></polyline>
+          <text class="lbl" x="408" y="440">reads / writes</text>
+
+          <!-- next.js -> event bus (user-initiated runs) -->
+          <polyline points="308,218 340,218 340,76 730,76" marker-end="url(#a1)"></polyline>
+          <text class="lbl" x="536" y="68" text-anchor="middle">user-initiated runs</text>
+
+          <!-- webhook ingest -> domain core -->
+          <polyline points="350,384 370,384 370,574" marker-end="url(#a1)"></polyline>
+
+          <!-- column 2: decision plane -->
+          <rect class="agent" x="390" y="124" width="260" height="56"></rect>
+          <text x="520" y="148" text-anchor="middle">Agent decision service</text>
+          <text class="sub" x="520" y="167" text-anchor="middle">read-only retrieval tools</text>
+
+          <rect class="gate" x="390" y="228" width="260" height="56"></rect>
+          <text x="520" y="252" text-anchor="middle">Decision gate</text>
+          <text class="sub" x="520" y="271" text-anchor="middle">schema &middot; authority &middot; budget</text>
+
+          <line x1="520" y1="180" x2="520" y2="226" marker-end="url(#a1)"></line>
+          <text class="lbl" x="530" y="208">typed decision</text>
+
+          <polyline points="732,212 700,212 700,152 652,152" marker-end="url(#a1)"></polyline>
+          <text class="lbl" x="694" y="128" text-anchor="end">asks</text>
+
+          <polyline points="650,268 700,268 700,240 730,240" marker-end="url(#a1)"></polyline>
+          <text class="lbl" x="700" y="300" text-anchor="middle">approved action</text>
+
+          <!-- column 3: workflow plane -->
+          <rect class="node" x="732" y="54" width="260" height="44"></rect>
+          <text class="sub" x="862" y="81" text-anchor="middle">Event bus &middot; EventBridge + SQS</text>
+
+          <rect class="node" x="732" y="124" width="260" height="44"></rect>
+          <text x="862" y="152" text-anchor="middle">Rule evaluator</text>
+
+          <rect class="node" x="732" y="196" width="260" height="60"></rect>
+          <text x="862" y="222" text-anchor="middle">Durable workflow workers</text>
+          <text class="sub" x="862" y="241" text-anchor="middle">Temporal &middot; retries &middot; timers</text>
+
+          <rect class="det" x="732" y="300" width="260" height="44"></rect>
+          <text x="862" y="328" text-anchor="middle">Deterministic activities</text>
+
+          <rect class="node" x="732" y="396" width="260" height="52"></rect>
+          <text x="862" y="419" text-anchor="middle">Connectors</text>
+          <text class="sub" x="862" y="437" text-anchor="middle">retry &middot; rate limit &middot; idempotency</text>
+
+          <rect class="node" x="732" y="496" width="260" height="44"></rect>
+          <text x="862" y="524" text-anchor="middle">External services</text>
+
+          <line x1="862" y1="98" x2="862" y2="122" marker-end="url(#a1)"></line>
+          <line x1="862" y1="168" x2="862" y2="194" marker-end="url(#a1)"></line>
+          <line x1="862" y1="256" x2="862" y2="298" marker-end="url(#a1)"></line>
+          <line x1="862" y1="344" x2="862" y2="394" marker-end="url(#a1)"></line>
+          <line x1="862" y1="448" x2="862" y2="494" marker-end="url(#a1)"></line>
+
+          <!-- activities -> domain core -->
+          <polyline points="732,322 440,322 440,574" marker-end="url(#a1)"></polyline>
+
+          <!-- external -> webhook ingest (inbound, dashed) -->
+          <polyline class="dash" points="732,518 260,518 260,410" marker-end="url(#a1)"></polyline>
+          <text class="lbl" x="600" y="510" text-anchor="middle">provider webhooks</text>
+
+          <!-- shared state band -->
+          <rect class="group" x="48" y="548" width="944" height="112"></rect>
+          <text class="hdr" x="60" y="566">SHARED STATE</text>
+
+          <rect class="node" x="72" y="576" width="200" height="44"></rect>
+          <text class="sub" x="172" y="603" text-anchor="middle">Redis &middot; S3 &middot; KMS</text>
+
+          <rect class="node" x="296" y="576" width="220" height="44"></rect>
+          <text x="406" y="604" text-anchor="middle">Domain core</text>
+
+          <rect class="node" x="540" y="576" width="200" height="44"></rect>
+          <text x="640" y="604" text-anchor="middle">Postgres</text>
+
+          <rect class="node" x="764" y="576" width="204" height="44"></rect>
+          <text class="sub" x="866" y="603" text-anchor="middle">Outbox relay</text>
+
+          <line x1="516" y1="598" x2="538" y2="598" marker-end="url(#a1)"></line>
+          <line x1="740" y1="598" x2="762" y2="598" marker-end="url(#a1)"></line>
+          <text class="lbl" x="866" y="644" text-anchor="middle">publishes only what committed</text>
+
+          <!-- outbox relay -> event bus, outer ring -->
+          <polyline points="968,598 1012,598 1012,76 994,76" marker-end="url(#a1)"></polyline>
+        </svg>
+        <figcaption>The product surface never calls the agent and never calls a third party &mdash; it writes state and emits events. Everything that reaches the outside world leaves from the workflow plane on the right. Dashed edges are inbound traffic the system does not initiate.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ TRUST BOUNDARY ============ -->
+  <section class="section">
+    <p class="eyebrow">Trust boundary</p>
+    <div class="body">
+      <h2>The action catalogue and the gate</h2>
+      <p>You asked for the smallest blast radius: the model decides, vetted code acts. That is not a policy you write down and hope for &mdash; it is a type and a gate.</p>
+      <p>Every action the system can take is a catalogue entry: a stable name, a Zod schema for its parameters, a handler, an impact class, and a version. The agent's output type is a discriminated union over that catalogue. It cannot invent an action, because an invented name fails to parse. It cannot smuggle in a side effect, because parameters are data and the handler is code you wrote.</p>
+
+      <h3>The gate runs three checks</h3>
+      <ol>
+        <li><strong>Shape.</strong> Parse the decision against the catalogue schema. Unknown action, missing field, wrong type, extra key &mdash; reject before anything is dispatched.</li>
+        <li><strong>Authority.</strong> Every run carries a principal: the user who owns it, or a narrowly scoped system principal. The gate calls the same <code>can(principal, action, resource)</code> module the HTTP layer uses, and re-checks that every entity id in the parameters actually belongs to that principal. An agent can never widen its own scope.</li>
+        <li><strong>Budget.</strong> Per-run and per-user caps on tokens, spend, external calls, and actions per run. A trip halts the run loudly rather than degrading quietly.</li>
+      </ol>
+
+      <figure>
+        <svg class="dg" viewBox="0 0 1040 440" role="img" aria-label="The decision pipeline: a bounded context envelope goes to the agent, which proposes a typed decision; the gate checks shape, authority and budget, then routes to a deterministic handler, a review queue, or a fallback path. Every call is written to a decision log.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <rect class="node" x="32" y="120" width="180" height="64"></rect>
+          <text x="122" y="147" text-anchor="middle">Context envelope</text>
+          <text class="sub" x="122" y="166" text-anchor="middle">redacted &middot; bounded</text>
+
+          <line x1="212" y1="152" x2="258" y2="152" marker-end="url(#a2)"></line>
+
+          <rect class="agent" x="260" y="120" width="190" height="64"></rect>
+          <text x="355" y="147" text-anchor="middle">LLM agent</text>
+          <text class="sub" x="355" y="166" text-anchor="middle">read-only tools</text>
+
+          <line x1="450" y1="152" x2="496" y2="152" marker-end="url(#a2)"></line>
+          <text class="lbl" x="473" y="140" text-anchor="middle">proposes</text>
+
+          <rect class="node" x="498" y="120" width="180" height="64"></rect>
+          <text class="sub" x="588" y="146" text-anchor="middle">{ action, params,</text>
+          <text class="sub" x="588" y="164" text-anchor="middle">confidence }</text>
+
+          <line x1="678" y1="152" x2="704" y2="152" marker-end="url(#a2)"></line>
+
+          <rect class="gate" x="706" y="76" width="190" height="152"></rect>
+          <text x="801" y="104" text-anchor="middle">Decision gate</text>
+          <text class="sub" x="726" y="136">1 &nbsp;shape</text>
+          <text class="sub" x="726" y="162">2 &nbsp;authority</text>
+          <text class="sub" x="726" y="188">3 &nbsp;budget</text>
+
+          <!-- fan out -->
+          <line x1="801" y1="228" x2="801" y2="266"></line>
+          <line x1="459" y1="266" x2="909" y2="266"></line>
+          <line x1="459" y1="266" x2="459" y2="298" marker-end="url(#a2)"></line>
+          <line x1="689" y1="266" x2="689" y2="298" marker-end="url(#a2)"></line>
+          <line x1="909" y1="266" x2="909" y2="298" marker-end="url(#a2)"></line>
+          <text class="lbl" x="459" y="258" text-anchor="middle">rejected</text>
+          <text class="lbl" x="689" y="258" text-anchor="middle">approved</text>
+          <text class="lbl" x="909" y="258" text-anchor="middle">held</text>
+
+          <rect class="alert" x="364" y="300" width="190" height="56"></rect>
+          <text class="sub" x="459" y="324" text-anchor="middle">Fallback path</text>
+          <text class="sub" x="459" y="342" text-anchor="middle">+ alert</text>
+
+          <rect class="det" x="594" y="300" width="190" height="56"></rect>
+          <text class="sub" x="689" y="324" text-anchor="middle">Deterministic handler</text>
+          <text class="sub" x="689" y="342" text-anchor="middle">&rarr; workflow activity</text>
+
+          <rect class="node" x="814" y="300" width="190" height="56"></rect>
+          <text class="sub" x="909" y="324" text-anchor="middle">Human review queue</text>
+          <text class="sub" x="909" y="342" text-anchor="middle">approve &middot; edit &middot; drop</text>
+
+          <!-- decision log -->
+          <polyline class="dash" points="355,184 355,378" marker-end="url(#a2)"></polyline>
+          <text class="lbl" x="345" y="250" text-anchor="end">every call</text>
+
+          <rect class="group" x="32" y="380" width="972" height="48"></rect>
+          <text class="sub" x="518" y="409" text-anchor="middle">Decision log &mdash; prompt version &middot; model &middot; input hash &middot; output &middot; verdict &middot; cost &middot; latency</text>
+        </svg>
+        <figcaption>The agent sits on a branch, not on the path. Rejected and held decisions still produce a defined outcome, so a bad model response degrades the run rather than breaking it.</figcaption>
+      </figure>
+
+      <h3>What this buys you against prompt injection</h3>
+      <p>Third-party text &mdash; webhook payloads, scraped pages, anything a user or provider typed &mdash; is data. It goes into a delimited block in the envelope and is never concatenated into instructions. But that hygiene is the second line of defence. The first is structural: a fully hijacked agent can still only emit a catalogue action, scoped to its own run's principal, inside that run's budget. The worst case is a wrong-but-legal action, which the review queue and the audit log will show you.</p>
+
+      <h3>Model, prompts, and knowing whether it works</h3>
+      <ul>
+        <li>Claude via Bedrock, so model access rides on IAM rather than a second vendor relationship. Route cheap classification to a small model and escalate only when the decision is genuinely open.</li>
+        <li>Prompts, tool schemas and the catalogue are versioned rows, not code constants. Every decision records which versions produced it.</li>
+        <li><strong>Shadow mode before promotion.</strong> The agent decides, the gate validates, nothing dispatches &mdash; and you log its choice next to what the deterministic rule actually did. That log becomes your evaluation set.</li>
+        <li><strong>Override rate is the metric.</strong> How often a human in the review queue changes the agent's pick, sliced by action class, is the number that tells you whether to widen autonomy. Nothing else is a substitute.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ TRIGGERS ============ -->
+  <section class="section">
+    <p class="eyebrow">Triggers</p>
+    <div class="body">
+      <h2>Deterministic and rule-driven, one executor</h2>
+      <p>Both kinds of workflow you described run on the same rails. What changes is only who picks the next action.</p>
+
+      <h3>Deterministic</h3>
+      <ul>
+        <li><strong>Scheduled.</strong> Schedules live as Postgres rows; one EventBridge sweeper claims due rows and enqueues runs. Resist one cloud schedule per user &mdash; it does not survive growth.</li>
+        <li><strong>Event-driven.</strong> Domain events published from the outbox are matched to workflow definitions by type.</li>
+        <li><strong>User-initiated.</strong> A server action starts a run, returns the run id immediately, and the UI follows the run's status.</li>
+        <li><strong>Webhook-driven.</strong> Provider POSTs are signature-verified, persisted raw, acknowledged in single-digit milliseconds, then published from the outbox like any other event.</li>
+      </ul>
+
+      <h3>Rule-driven</h3>
+      <p>A rule is a row, not a deploy: <code>{ id, version, on_event, predicate, resolution, enabled, owner }</code>. Predicates are data &mdash; CEL or JSON Logic &mdash; so they are diffable, testable, and safe to evaluate without <code>eval</code>. The <code>resolution</code> field is where the two worlds meet: it either names a fixed catalogue action, or escalates to the agent to pick one.</p>
+
+      <figure>
+        <svg class="dg" viewBox="0 0 1040 400" role="img" aria-label="Two paths from the same triggers: the deterministic path selects an action in code, the rule-driven path selects one via the agent behind the decision gate. Both converge on the same deterministic executor.">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <text class="hdr" x="246" y="44">DETERMINISTIC PATH</text>
+          <text class="hdr" x="246" y="350">RULE-DRIVEN PATH</text>
+
+          <rect class="node" x="24" y="150" width="160" height="76"></rect>
+          <text x="104" y="177" text-anchor="middle">Triggers</text>
+          <text class="sub" x="104" y="196" text-anchor="middle">cron &middot; event</text>
+          <text class="sub" x="104" y="212" text-anchor="middle">webhook &middot; user</text>
+
+          <polyline points="184,175 216,175 216,96 244,96" marker-end="url(#a3)"></polyline>
+          <polyline points="184,201 216,201 216,286 244,286" marker-end="url(#a3)"></polyline>
+
+          <rect class="node" x="246" y="68" width="186" height="56"></rect>
+          <text class="sub" x="339" y="92" text-anchor="middle">Workflow definition</text>
+          <text class="sub" x="339" y="110" text-anchor="middle">static step graph</text>
+
+          <rect class="node" x="246" y="258" width="186" height="56"></rect>
+          <text class="sub" x="339" y="282" text-anchor="middle">Rule matches</text>
+          <text class="sub" x="339" y="300" text-anchor="middle">versioned predicate</text>
+
+          <line x1="432" y1="96" x2="492" y2="96" marker-end="url(#a3)"></line>
+          <line x1="432" y1="286" x2="492" y2="286" marker-end="url(#a3)"></line>
+
+          <rect class="det" x="494" y="68" width="186" height="56"></rect>
+          <text class="sub" x="587" y="92" text-anchor="middle">Action chosen</text>
+          <text class="sub" x="587" y="110" text-anchor="middle">by code</text>
+
+          <rect class="agent" x="494" y="258" width="186" height="56"></rect>
+          <text class="sub" x="587" y="282" text-anchor="middle">Action chosen</text>
+          <text class="sub" x="587" y="300" text-anchor="middle">by agent</text>
+
+          <line x1="680" y1="286" x2="722" y2="286" marker-end="url(#a3)"></line>
+          <rect class="gate" x="724" y="262" width="120" height="48"></rect>
+          <text class="sub" x="784" y="291" text-anchor="middle">Decision gate</text>
+
+          <polyline points="680,96 860,96 860,175 884,175" marker-end="url(#a3)"></polyline>
+          <polyline points="844,286 860,286 860,201 884,201" marker-end="url(#a3)"></polyline>
+
+          <rect class="node" x="886" y="150" width="130" height="76"></rect>
+          <text class="sub" x="951" y="177" text-anchor="middle">Deterministic</text>
+          <text class="sub" x="951" y="194" text-anchor="middle">executor</text>
+          <text class="sub" x="951" y="212" text-anchor="middle">&rarr; activities</text>
+        </svg>
+        <figcaption>The only box that differs between the two paths is the selector, and the gate sits on exactly one of them. Autonomy is a swap of one component, not a second architecture.</figcaption>
+      </figure>
+
+      <div class="invariant">
+        <span class="tag">The bug everyone ships</span>
+        <p>An action emits an event, the event re-matches the rule, and the rule fires the action again. Put a run-depth counter in the run context and a per-entity cooldown in Redis on day one &mdash; not after the first runaway loop bills you for it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IDENTITY ============ -->
+  <section class="section">
+    <p class="eyebrow">Identity</p>
+    <div class="body">
+      <h2>Consumer accounts, and who a workflow is acting as</h2>
+      <p><strong>Auth.js v5</strong> inside the Next.js app with a Postgres adapter: social sign-in (Google, Apple), email one-time codes, optional password, and TOTP behind a step-up flow for sensitive actions. Sessions are httpOnly, <code>SameSite=Lax</code> cookies, rotated on privilege change and revoked wholesale when email or password changes.</p>
+      <p class="stack-note">Cognito is the AWS-native alternative and Clerk is the fastest to stand up, but both put the user directory outside your database. Workflows and rules constantly need to join against users; keeping those rows in Postgres is worth more here than the managed convenience.</p>
+      <ul>
+        <li><strong>One policy module.</strong> A single <code>can(principal, action, resource)</code> exported from shared code and imported by server actions, route handlers, activities, and the decision gate. Duplicating authorization is how autonomous systems quietly get more power than their users.</li>
+        <li><strong>Runs carry a principal.</strong> Every run stores <code>principal_id</code>. Activities assume no ambient identity &mdash; there is no "system can do anything" mode.</li>
+        <li><strong>Third-party tokens.</strong> Per-user OAuth tokens live in <code>connections</code>, encrypted with a KMS data key. Refresh happens inside the connector, never in application code, and tokens are excluded from logs and traces by an explicit allowlist on the serializer.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ STATE ============ -->
+  <section class="section">
+    <p class="eyebrow">State</p>
+    <div class="body">
+      <h2>One database, eight table groups</h2>
+      <p>Aurora Serverless v2 Postgres with Drizzle, migrations gated in CI. Redis for token buckets, locks and hot cache. S3 for blobs and oversized webhook payloads.</p>
+      <ul>
+        <li><strong>identity</strong> &mdash; <code>users</code>, <code>accounts</code>, <code>sessions</code>, <code>mfa_factors</code></li>
+        <li><strong>domain</strong> &mdash; whatever the product is actually about</li>
+        <li><strong>connections</strong> &mdash; provider, external account id, encrypted tokens, scopes, status</li>
+        <li><strong>events</strong> &mdash; <code>outbox</code>, and <code>inbound_events</code> with a unique constraint on <code>(provider, provider_event_id)</code></li>
+        <li><strong>automation</strong> &mdash; <code>workflows</code>, <code>workflow_versions</code>, <code>rules</code>, <code>rule_versions</code>, <code>schedules</code></li>
+        <li><strong>runs</strong> &mdash; <code>runs</code>, <code>run_steps</code>, and an append-only <code>run_events</code></li>
+        <li><strong>decisions</strong> &mdash; <code>decisions</code> and <code>reviews</code></li>
+        <li><strong>ops</strong> &mdash; <code>idempotency_keys</code>, <code>audit_log</code></li>
+      </ul>
+
+      <h3>Why the outbox is not optional</h3>
+      <p>Writing a row and publishing its event are two systems. Do them separately and you eventually publish an event for a transaction that rolled back, or commit a change nobody hears about. The outbox makes them one write.</p>
+
+      <figure>
+        <svg class="dg" viewBox="0 0 940 220" role="img" aria-label="A single Postgres transaction writes both the domain rows and an outbox row; after commit, a relay polls the outbox and publishes to the event bus.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <rect class="node" x="24" y="90" width="180" height="56"></rect>
+          <text class="sub" x="114" y="114" text-anchor="middle">Server action</text>
+          <text class="sub" x="114" y="132" text-anchor="middle">or activity</text>
+
+          <line x1="204" y1="118" x2="246" y2="118" marker-end="url(#a4)"></line>
+
+          <rect class="group" x="250" y="48" width="300" height="140"></rect>
+          <text class="hdr" x="400" y="70" text-anchor="middle">ONE POSTGRES TRANSACTION</text>
+          <rect class="node" x="274" y="86" width="252" height="38"></rect>
+          <text class="sub" x="400" y="110" text-anchor="middle">domain rows</text>
+          <rect class="node" x="274" y="136" width="252" height="38"></rect>
+          <text class="sub" x="400" y="160" text-anchor="middle">outbox row</text>
+
+          <line x1="550" y1="118" x2="604" y2="118" marker-end="url(#a4)"></line>
+          <text class="lbl" x="577" y="108" text-anchor="middle">commit</text>
+
+          <rect class="node" x="606" y="90" width="150" height="56"></rect>
+          <text class="sub" x="681" y="114" text-anchor="middle">Outbox relay</text>
+          <text class="sub" x="681" y="132" text-anchor="middle">polls &middot; publishes</text>
+
+          <line x1="756" y1="118" x2="804" y2="118" marker-end="url(#a4)"></line>
+
+          <rect class="node" x="806" y="90" width="124" height="56"></rect>
+          <text class="sub" x="868" y="122" text-anchor="middle">Event bus</text>
+        </svg>
+        <figcaption>State and its event commit together or not at all. The relay is then free to be at-least-once, which consumers already have to handle.</figcaption>
+      </figure>
+
+      <h3>Deletion and retention, decided now</h3>
+      <p>Deleting a consumer account has to cascade through runs, decisions, and raw webhook payloads. Decision inputs are the sharpest edge: they are the richest PII in the system and the most tempting thing to log. Store a hash of the input plus a redacted envelope, give raw payloads a short TTL, and you keep the audit trail without keeping the liability.</p>
+    </div>
+  </section>
+
+  <!-- ============ EXTERNAL ============ -->
+  <section class="section">
+    <p class="eyebrow">Integrations</p>
+    <div class="body">
+      <h2>One connector contract, every provider</h2>
+      <p>External services are where this kind of system actually breaks. Give every integration the same shape so failure handling is written once.</p>
+      <ul>
+        <li><strong>Auth</strong> &mdash; OAuth2 authorization code with refresh, or an API key from Secrets Manager. Nothing else.</li>
+        <li><strong>Typed calls</strong> &mdash; responses parsed, never trusted, and errors normalised to one taxonomy: <code>retryable</code>, <code>rate_limited</code>, <code>auth_expired</code>, <code>invalid</code>, <code>permanent</code>. Retry logic keys off the taxonomy, not off the provider.</li>
+        <li><strong>Rate limits</strong> &mdash; a per-provider token bucket in Redis, shared across every worker, because the provider counts your whole fleet as one client.</li>
+        <li><strong>Idempotency</strong> &mdash; every outbound write carries a key derived from <code>run_id + step_id</code>, so a retried activity does not double-charge or double-post.</li>
+        <li><strong>Circuit breaker</strong> &mdash; open on sustained failure and fail runs fast, rather than piling up a queue you will have to drain by hand.</li>
+        <li><strong>Recorded fixtures</strong> &mdash; contract tests replay real captured responses, so a provider's schema change fails in CI instead of in production at 3am.</li>
+      </ul>
+      <p>Workers sit in private subnets behind a NAT gateway with an Elastic IP, so providers that require IP allowlisting have a stable address to allow.</p>
+    </div>
+  </section>
+
+  <!-- ============ OPERATIONS ============ -->
+  <section class="section">
+    <p class="eyebrow">Operations</p>
+    <div class="body">
+      <h2>Being able to answer &ldquo;why did it do that?&rdquo;</h2>
+      <p>An autonomous system you cannot explain is a liability regardless of how well it performs. One OpenTelemetry trace should span request &rarr; event &rarr; run &rarr; activity &rarr; agent call &rarr; provider call, correlated on <code>run_id</code>, and the audit log should record which <code>decision_id</code> or <code>rule_version</code> caused every state change.</p>
+      <h3>Signals worth alarming on</h3>
+      <ul>
+        <li>Gate rejection rate by reason &mdash; a spike is a prompt or model regression, and it is your earliest warning.</li>
+        <li>Review-queue override rate by action class &mdash; the quality metric that decides how far autonomy widens.</li>
+        <li>Run success rate, step retry rate, DLQ depth, connector circuit state.</li>
+        <li>Cost and tokens per run, with a hard per-user monthly ceiling enforced in the gate.</li>
+      </ul>
+      <h3>Deployment</h3>
+      <p>Terraform or CDK, one AWS account per environment. The web app and the workers ship together, but workflow code is versioned so in-flight runs are not broken by a deploy &mdash; this is the single strongest argument for a real workflow engine over a hand-rolled queue.</p>
+    </div>
+  </section>
+
+  <!-- ============ DECISIONS ============ -->
+  <section class="section">
+    <p class="eyebrow">Decisions</p>
+    <div class="body">
+      <h2>What I picked, and what I would pick instead</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Area</th><th scope="col">Recommendation</th><th scope="col">Why</th><th scope="col">Alternative</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pick">Web hosting</td>
+              <td>ECS Fargate behind CloudFront</td>
+              <td>A long-lived process gives you predictable streaming and the same runtime as the workers, so one Dockerfile and one deploy story.</td>
+              <td class="alt">OpenNext on Lambda if traffic is spiky and scale-to-zero matters more</td>
+            </tr>
+            <tr>
+              <td class="pick">Workflow engine</td>
+              <td>Temporal, Cloud before self-hosted</td>
+              <td>Durable timers, retries, human-in-the-loop waits and replayable history. You will build a worse version of this if you skip it.</td>
+              <td class="alt">Step Functions while flows stay simple &mdash; but never hand-rolled on raw SQS</td>
+            </tr>
+            <tr>
+              <td class="pick">Database</td>
+              <td>Aurora Serverless v2 Postgres</td>
+              <td>Domain state, runs and decisions in one store, which is what makes the transactional outbox possible at all.</td>
+              <td class="alt">Plain RDS Postgres if load is steady &mdash; meaningfully cheaper</td>
+            </tr>
+            <tr>
+              <td class="pick">ORM</td>
+              <td>Drizzle</td>
+              <td>Explicit SQL and a light runtime, which matters when the same queries run from both the app and the workers.</td>
+              <td class="alt">Prisma if the team already knows it</td>
+            </tr>
+            <tr>
+              <td class="pick">Auth</td>
+              <td>Auth.js v5 + Postgres</td>
+              <td>User rows stay where workflows and rules can join against them.</td>
+              <td class="alt">Cognito for AWS-native, Clerk for speed</td>
+            </tr>
+            <tr>
+              <td class="pick">Model access</td>
+              <td>Claude on Bedrock</td>
+              <td>IAM and VPC endpoints instead of a second vendor relationship and a second set of keys.</td>
+              <td class="alt">Anthropic API directly when you want new models on day one</td>
+            </tr>
+            <tr>
+              <td class="pick">Eventing</td>
+              <td>Outbox &rarr; EventBridge &rarr; SQS</td>
+              <td>Atomicity from the outbox, fan-out from EventBridge, per-consumer retry and DLQ from SQS.</td>
+              <td class="alt">SQS alone below roughly ten events per second; skip EventBridge until fan-out is real</td>
+            </tr>
+            <tr>
+              <td class="pick">Rules</td>
+              <td>Data-defined predicates (CEL)</td>
+              <td>Versioned, diffable, testable, and changeable without a deploy.</td>
+              <td class="alt">Hard-coded conditions for the first handful, then migrate</td>
+            </tr>
+            <tr>
+              <td class="pick">Agent execution</td>
+              <td>A Temporal activity on its own task queue</td>
+              <td>Slow, expensive LLM calls get their own concurrency cap and cannot starve fast activities.</td>
+              <td class="alt">A separate service once the agent tier grows its own team and release cadence</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUILD ORDER ============ -->
+  <section class="section">
+    <p class="eyebrow">Build order</p>
+    <div class="body">
+      <h2>Deterministic first, autonomous second, AI last</h2>
+      <p>This order is deliberate and the sequence carries the argument: you have a genuinely autonomous product at step five, before a single model call reaches production. The agent then replaces one component rather than introducing a category of risk you have never operated.</p>
+      <ol class="phases">
+        <li>
+          <h4>Foundation</h4>
+          <p>Terraform, three environments, Next.js on Fargate, Auth.js, Postgres, CI/CD, OpenTelemetry. Ship one boring authenticated screen end to end.</p>
+        </li>
+        <li>
+          <h4>State and events</h4>
+          <p>Domain schema, outbox table, relay, event bus, append-only audit log. Nothing consumes events yet.</p>
+        </li>
+        <li>
+          <h4>One connector, all the way through</h4>
+          <p>OAuth connect flow, encrypted token storage, inbound webhook with signature verification and dedup, one outbound write with an idempotency key. Every later integration copies this.</p>
+        </li>
+        <li>
+          <h4>Deterministic workflows</h4>
+          <p>Temporal, the action catalogue, activities, schedules, and a run inspector UI. No AI at all. This is the hard part and it has to be right before anything decides for itself.</p>
+        </li>
+        <li>
+          <h4>Rules</h4>
+          <p>Rule tables, evaluator, fixed-action resolutions only. The system is now autonomous and fully deterministic &mdash; for many products this is where it should stay.</p>
+        </li>
+        <li>
+          <h4>Decision plane in shadow</h4>
+          <p>Agent proposes, gate validates, nothing dispatches. Log its choice beside what the rule actually did. This is where your evaluation set comes from, and it costs you nothing but tokens.</p>
+        </li>
+        <li>
+          <h4>Promote, narrowly</h4>
+          <p>Dispatch approved decisions for the lowest-impact action classes first, review queue on. Widen by measured override rate, never by how good the demo felt.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ OPEN QUESTIONS ============ -->
+  <section class="section">
+    <p class="eyebrow">Open questions</p>
+    <div class="body">
+      <h2>What I still need from you</h2>
+      <p>Everything above holds under the four constraints you set. These eight would change specific components, and the first three would change them the most.</p>
+      <ol class="questions">
+        <li><span class="q">What is the load, and how long is a run?</span><span class="why">Below roughly ten events per second, drop EventBridge and go straight to SQS. Whether a run takes two seconds or two days decides how much of Temporal you actually need.</span></li>
+        <li><span class="q">Which external services, specifically?</span><span class="why">Their rate limits, webhook reliability and OAuth quirks will shape more of this design than any choice I made above.</span></li>
+        <li><span class="q">Does a user watch a workflow finish?</span><span class="why">If runs are foreground, you need live run streaming to the UI and a latency budget for the agent call. If they are background, neither.</span></li>
+        <li><span class="q">What compliance surface are you in?</span><span class="why">GDPR alone versus health or financial data changes retention, encryption, and whether decision inputs can be logged at all.</span></li>
+        <li><span class="q">How many engineers, and how much infrastructure appetite?</span><span class="why">Temporal Cloud versus self-hosted versus Step Functions is mostly a headcount question, not a technical one.</span></li>
+        <li><span class="q">Does the agent need memory across runs?</span><span class="why">A fresh envelope every time is far safer. Persistent memory adds a retrieval store and a slow-poisoning vector that shadow mode will not catch.</span></li>
+        <li><span class="q">Who writes the rules &mdash; you, or your users?</span><span class="why">User-authored rules mean a builder UI, predicate sandboxing, per-rule quotas, and a much larger abuse surface.</span></li>
+        <li><span class="q">What is the per-user monthly cost ceiling?</span><span class="why">This sets model routing and context size before it sets anything else, and it is easier to design in than to retrofit.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Status</p>
+    <div class="body">
+      <hr class="end">
+      <p class="stack-note">Draft v0.1 &mdash; component-level architecture, not an implementation plan. The next artefact worth producing is the action catalogue and decision schema, since those two definitions constrain everything in the decision plane.</p>
+    </div>
+  </section>
+
+</div>
